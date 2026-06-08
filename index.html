@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="box">
+        <div class="steps">
+            <span class="step active" id="s1">01. Info</span>
+            <span class="step" id="s2">02. Payment</span>
+            <span class="step" id="s3">03. Review</span>
+        </div>
+
+        <form id="checkoutForm" novalidate>
+            
+            <div class="panel active" id="panel-1">
+                <div class="group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" placeholder="John Doe">
+                    <div class="error-text" id="err-name">Name must be at least 3 chars.</div>
+                </div>
+                <div class="group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="john@example.com">
+                    <div class="error-text" id="err-email">Enter a valid email.</div>
+                </div>
+                <div class="group">
+                    <label>Address</label>
+                    <input type="text" id="address" placeholder="123 Main Street, NY">
+                    <div class="error-text" id="err-address">Address is required.</div>
+                </div>
+            </div>
+
+            <div class="panel" id="panel-2">
+                <div class="group">
+                    <label>Card Number</label>
+                    <input type="text" id="card" maxlength="16" placeholder="0000 0000 0000 0000">
+                    <div class="error-text" id="err-card">Card must be exactly 16 digits.</div>
+                </div>
+                <div class="group">
+                    <label>CVV Code</label>
+                    <input type="password" id="cvv" maxlength="3" placeholder="•••">
+                    <div class="error-text" id="err-cvv">CVV must be 3 digits.</div>
+                </div>
+            </div>
+
+            <div class="panel" id="panel-3">
+                <h3 style="margin-top:0; margin-bottom:15px;">Confirm Your Order</h3>
+                <div class="review-card">
+                    <p><strong>Customer Name:</strong> <span id="view-name"></span></p>
+                    <p><strong>Shipping To:</strong> <span id="view-address"></span></p>
+                    <p><strong>Total Cost:</strong> <span style="color:#4ade80; font-weight:bold;">50$</span></p>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button type="button" class="btn btn-gray hidden" id="backBtn">Back</button>
+                <button type="button" class="btn btn-blue" id="nextBtn">Next</button>
+            </div>
+        </form>
+
+        <div id="status" class="result hidden">
+            <h2 id="statusTitle">Processing...</h2>
+            <p id="statusDesc">Securing your payment session.</p>
+        </div>
+    </div>
+
+    <script>
+        let step = 1;
+        const form = document.getElementById('checkoutForm');
+        const nextBtn = document.getElementById('nextBtn');
+        const backBtn = document.getElementById('backBtn');
+        const status = document.getElementById('status');
+
+        function validate() {
+            let valid = true;
+            
+            const check = (id, condition) => {
+                const input = document.getElementById(id);
+                const err = document.getElementById(`err-${id}`);
+                if (condition) {
+                    if(err) err.style.display = 'block';
+                    input.classList.add('error-field');
+                    valid = false;
+                } else {
+                    if(err) err.style.display = 'none';
+                    input.classList.remove('error-field');
+                }
+            };
+
+            if (step === 1) {
+                check('name', document.getElementById('name').value.trim().length < 3);
+                check('email', !document.getElementById('email').value.includes('@'));
+                check('address', document.getElementById('address').value.trim() === '');
+            } 
+            else if (step === 2) {
+                check('card', document.getElementById('card').value.length !== 16);
+                check('cvv', document.getElementById('cvv').value.length !== 3);
+            }
+
+            return valid;
+        }
+
+        function updateSteps() {
+            document.querySelectorAll('.panel').forEach((p, idx) => {
+                p.classList.toggle('active', idx + 1 === step);
+            });
+
+            document.querySelectorAll('.step').forEach((s, idx) => {
+                s.classList.toggle('active', idx + 1 === step);
+            });
+
+            backBtn.classList.toggle('hidden', step === 1);
+            
+            if (step === 3) {
+                nextBtn.textContent = 'Complete Order';
+                nextBtn.className = 'btn btn-green';
+            } else {
+                nextBtn.textContent = 'Next';
+                nextBtn.className = 'btn btn-blue';
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (!validate()) return;
+
+            if (step < 3) {
+                step++;
+                if(step === 3) {
+                   
+                    document.getElementById('view-name').textContent = document.getElementById('name').value;
+                    document.getElementById('view-address').textContent = document.getElementById('address').value;
+                }
+                updateSteps();
+            } else {
+                form.classList.add('hidden');
+                status.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    document.getElementById('statusTitle').textContent = 'Success!';
+                    document.getElementById('statusTitle').style.color = '#4ade80';
+                    document.getElementById('statusDesc').textContent = 'Thank you! Your payment went through.';
+                }, 2000);
+            }
+        });
+
+        backBtn.addEventListener('click', () => {
+            if (step > 1) {
+                step--;
+                updateSteps();
+            }
+        });
+    </script>
+</body>
+</html>
